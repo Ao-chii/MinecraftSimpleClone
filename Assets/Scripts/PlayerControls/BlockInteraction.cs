@@ -20,11 +20,12 @@ namespace Minecraft.PlayerControls
         [SerializeField] private Text m_CurrentHandBlockText;
         [SerializeField] private InputField m_HandBlockInput;
         [SerializeField] private MonoBehaviour[] m_DisableWhenEditHandBlock;
+        [SerializeField] private PlayerInventory m_Inventory;
+        [SerializeField] private PlayerInventoryInput m_InventoryInput;
+        [SerializeField] private PlayerHotbarView m_HotbarView;
 
         [NonSerialized] private Camera m_Camera;
         [NonSerialized] private IAABBEntity m_PlayerEntity;
-        [NonSerialized] private PlayerInventory m_Inventory;
-        [NonSerialized] private PlayerHotbarView m_HotbarView;
         [NonSerialized] private Func<BlockData, bool> m_DestroyRaycastSelector;
         [NonSerialized] private Func<BlockData, bool> m_PlaceRaycastSelector;
 
@@ -50,14 +51,41 @@ namespace Minecraft.PlayerControls
                 m_Inventory = gameObject.AddComponent<PlayerInventory>();
             }
 
-            m_HotbarView = GetComponent<PlayerHotbarView>();
+            if (m_InventoryInput == null)
+            {
+                m_InventoryInput = GetComponent<PlayerInventoryInput>();
+            }
+
+            if (m_InventoryInput == null)
+            {
+                m_InventoryInput = gameObject.AddComponent<PlayerInventoryInput>();
+            }
+
+            m_InventoryInput.Initialize(m_Inventory);
+
+            if (m_PlayerEntity.World != null && m_PlayerEntity.World.BlockDataTable != null)
+            {
+                m_Inventory.RemoveInvalidBlocks(IsValidBlockName);
+            }
+
+            if (m_HotbarView == null)
+            {
+                m_HotbarView = GetComponent<PlayerHotbarView>();
+            }
 
             if (m_HotbarView == null)
             {
                 m_HotbarView = gameObject.AddComponent<PlayerHotbarView>();
             }
 
-            m_HotbarView.Initialize(m_Inventory, m_CurrentHandBlockText);
+            try
+            {
+                m_HotbarView.Initialize(m_Inventory, m_CurrentHandBlockText);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+            }
         }
 
         private void OnEnable()
@@ -84,8 +112,6 @@ namespace Minecraft.PlayerControls
             {
                 return;
             }
-
-            ChangeHotbarSelection();
 
             if (!m_Camera || m_PlayerEntity == null)
             {
@@ -116,7 +142,7 @@ namespace Minecraft.PlayerControls
 
                 if (m_Inventory != null)
                 {
-                    m_Inventory.SetSelectedBlock(m_HandBlockInput.text, m_Inventory.MaxStackCount);
+                    SetSelectedBlockFromInput();
                 }
                 else if (m_CurrentHandBlockText)
                 {
@@ -131,6 +157,7 @@ namespace Minecraft.PlayerControls
                     m_DisableWhenEditHandBlock[i].enabled = true;
                 }
 
+                SetInventoryInputEnabled(true);
                 return false;
             }
             else
@@ -144,37 +171,35 @@ namespace Minecraft.PlayerControls
                 m_HandBlockInput.text = string.Empty;
                 m_HandBlockInput.ActivateInputField();
 
+                SetInventoryInputEnabled(false);
                 return true;
             }
         }
 
-        private void ChangeHotbarSelection()
+        private void SetSelectedBlockFromInput()
         {
-            if (m_Inventory == null)
+            string blockName = m_HandBlockInput.text.Trim();
+
+            if (string.IsNullOrEmpty(blockName))
             {
+                m_Inventory.SetSelectedBlock(string.Empty, 0);
                 return;
             }
 
-            for (int i = 0; i < PlayerInventory.HotbarSize; i++)
+            if (TryGetBlock(m_PlayerEntity.World, blockName, out _))
             {
-                KeyCode key = (KeyCode)((int)KeyCode.Alpha1 + i);
-
-                if (Input.GetKeyDown(key))
-                {
-                    m_Inventory.Select(i);
-                    return;
-                }
+                m_Inventory.SetSelectedBlock(blockName, m_Inventory.MaxStackCount);
+                return;
             }
 
-            float scroll = Input.GetAxis("Mouse ScrollWheel");
+            Debug.LogWarning($"Unknown block name: {blockName}", this);
+        }
 
-            if (scroll > 0)
+        private void SetInventoryInputEnabled(bool value)
+        {
+            if (m_InventoryInput != null)
             {
-                m_Inventory.SelectDelta(-1);
-            }
-            else if (scroll < 0)
-            {
-                m_Inventory.SelectDelta(1);
+                m_InventoryInput.enabled = value;
             }
         }
 
@@ -222,7 +247,6 @@ namespace Minecraft.PlayerControls
                     }
                     else
                     {
-                        BlockData block = world.RWAccessor.GetBlock(hit.Position.x, hit.Position.y, hit.Position.z);
                         m_IsDigging = true;
                         m_DiggingDamage = 0;
                         m_FirstDigPos = hit.Position;
@@ -316,6 +340,23 @@ namespace Minecraft.PlayerControls
             string blockName = m_Inventory != null ? m_Inventory.GetSelectedBlockName() : m_CurrentHandBlockText?.text;
 
             if (string.IsNullOrEmpty(blockName))
+            {
+                return false;
+            }
+
+            return TryGetBlock(world, blockName, out block);
+        }
+
+        private bool IsValidBlockName(string blockName)
+        {
+            return m_PlayerEntity != null && TryGetBlock(m_PlayerEntity.World, blockName, out _);
+        }
+
+        private bool TryGetBlock(IWorld world, string blockName, out BlockData block)
+        {
+            block = null;
+
+            if (world == null || world.BlockDataTable == null || string.IsNullOrEmpty(blockName))
             {
                 return false;
             }

@@ -67,6 +67,7 @@
     <Compile Include="Assets\Scripts\Entities\PlayerEntity.cs" />
     <Compile Include="Assets\Scripts\Assets\AssetInfo.cs" />
     <Compile Include="Assets\XLua\Src\DelegateBridge.cs" />
+    <Compile Include="Assets\Scripts\PlayerControls\PlayerInventoryInput.cs" />
     <Compile Include="Assets\Scripts\Rendering\SectionMeshWorkScheduler.cs" />
     <Compile Include="Assets\Scripts\ScriptableWorldGeneration\GenLayers\DefaultLayers\BiomeLayer.cs" />
     <Compile Include="Assets\Scripts\Assets\AssetManager.cs" />
@@ -119,6 +120,7 @@
     <Compile Include="Assets\Scripts\ScriptableWorldGeneration\CaveGenerator.cs" />
     <Compile Include="Assets\Scripts\PhysicSystem\PhysicMaterial.cs" />
     <Compile Include="Assets\XLua\Src\SignatureLoader.cs" />
+    <Compile Include="Assets\Scripts\PlayerControls\BlockDisplayNameUtility.cs" />
     <Compile Include="Assets\Scripts\Collections\HashUtility.cs" />
     <Compile Include="Assets\Scripts\WorldUtility.cs" />
     <Compile Include="Assets\Scripts\Lua\ILuaCallCSharp.cs" />
@@ -154,6 +156,7 @@
     <Compile Include="Assets\Scripts\Lua\IHotfixable.cs" />
     <Compile Include="Assets\XLua\Src\Utils.cs" />
     <Compile Include="Assets\Scripts\ScriptableWorldGeneration\GenLayers\DefaultLayers\IslandLayer.cs" />
+    <Compile Include="Assets\Scripts\CourseProject\MinecraftHUD.cs" />
     <Compile Include="Assets\Scripts\Configurations\BlockTable.cs" />
     <Compile Include="Assets\Scripts\PlayerControls\LerpControlledBob.cs" />
     <Compile Include="Assets\Scripts\IWorld.cs" />
@@ -201,6 +204,7 @@
     <Compile Include="Assets\Scripts\Entities\IAABBEntity.cs" />
     <Compile Include="Assets\XLua\Src\ObjectTranslator.cs" />
     <Compile Include="Assets\Scripts\Utils\AOTUtils.cs" />
+    <Compile Include="Assets\Scripts\PlayerControls\BlockIconUtility.cs" />
     <Compile Include="Assets\Scripts\Configurations\BiomeTable.cs" />
     <Compile Include="Assets\Scripts\Noises\GenericNoise.cs" />
   </ItemGroup>

@@ -24,19 +24,15 @@ namespace Minecraft.PlayerControls
     {
         public const int HotbarSize = 9;
 
-        [SerializeField] private int m_MaxStackCount = 64;
-        [SerializeField] private int m_InitialStackCount = 64;
+        [SerializeField] [Min(1)] private int m_MaxStackCount = 64;
+        [SerializeField] [Min(1)] private int m_InitialStackCount = 64;
         [SerializeField] private string[] m_InitialBlocks =
         {
             "dirt",
             "stone",
             "planks_birch",
             "glass_block",
-            "torch",
-            "tnt",
-            "sand",
-            "grass",
-            "glowstone"
+            "torch"
         };
 
         [SerializeField] private PlayerInventorySlot[] m_Hotbar = new PlayerInventorySlot[HotbarSize];
@@ -211,6 +207,36 @@ namespace Minecraft.PlayerControls
             }
 
             NotifyChanged();
+        }
+
+        public void RemoveInvalidBlocks(Func<string, bool> isValidBlockName)
+        {
+            EnsureHotbar();
+
+            if (isValidBlockName == null)
+            {
+                return;
+            }
+
+            bool changed = false;
+
+            for (int i = 0; i < m_Hotbar.Length; i++)
+            {
+                PlayerInventorySlot slot = m_Hotbar[i];
+
+                if (slot.IsEmpty || isValidBlockName(slot.BlockName))
+                {
+                    continue;
+                }
+
+                slot.Clear();
+                changed = true;
+            }
+
+            if (changed)
+            {
+                NotifyChanged();
+            }
         }
 
         private void EnsureHotbar()

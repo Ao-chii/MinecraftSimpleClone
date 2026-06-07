@@ -10,6 +10,7 @@ namespace Minecraft.Entities
     [DisallowMultipleComponent]
     [RequireComponent(typeof(BlockInteraction))]
     [RequireComponent(typeof(PlayerInventory))]
+    [RequireComponent(typeof(PlayerInventoryInput))]
     [RequireComponent(typeof(FluidInteractor))]
     public class PlayerEntity : Entity
     {

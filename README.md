@@ -1,298 +1,234 @@
-# Minecraft Demo
+# Minecraft Simple Clone
+
+一个基于 Unity 的 Minecraft 风格单人演示项目。当前工程版本为 `Unity 2022.3.62f3c1`。
+
+项目已停止维护，适合用来体验体素世界生成、方块交互、简单自定义物理、xLua 方块行为和 URP/PBR 材质流程。
+
+## 功能概览
+
+* 无限世界与随机地形
+* 生物群系：热带稀树草原、沙漠、森林、沙滩等
+* 洞穴与矿脉：煤、铁、金、钻石、红石等
+* 光照、阴影、环境光遮蔽、昼夜更替
+* 水和岩浆流动
+* TNT 爆炸、沙子/沙砾下落、粘液块弹性碰撞
+* 树木、树叶、半砖、透明方块、可旋转方块
+* 简单 9 格快捷栏：方块图标、中文名称、数量显示、数字键 / 滚轮切换
+* 底部状态 HUD：血量红心与饥饿鸡腿（仿原版界面，固定显示）
+* URP 渲染管线与 PBR 材质
+* 可配置方块、生物群系、物品和资源包
+
+## 如何运行
+
+1. 用 Unity Hub 打开项目根目录。
+2. 打开场景 `Assets/Scenes/SinglePlayer.unity`。
+3. 建议使用菜单 `Minecraft-Unity/Assets/Load Mode/From AssetDatabase`。
+4. 点击 Unity 顶部 Play 按钮。
+
+如果只是在编辑器里试玩，不需要构建 AssetBundle。
+
+## 操作说明
+
+### 基础操作
+
+| 操作 | 说明 |
+| --- | --- |
+| `WASD` / 方向键 | 移动 |
+| 鼠标移动 | 转动视角 |
+| 双击 `W` / `Up Arrow` 后按住 | 冲刺 |
+| 按住 `Left Alt` | 解锁鼠标指针 |
+| 双击 `Space` | 切换行走 / 飞行模式 |
+| `Enter` / `Return` | 打开或确认手持方块输入 |
+| `1` ~ `9` / 小键盘 `1` ~ `9` | 切换快捷栏槽位 |
+| 鼠标滚轮 | 切换快捷栏槽位 |
+| 鼠标右键 | 放置当前手持方块 |
+| 鼠标左键点击 | 与方块交互 |
+| 鼠标左键长按 | 破坏方块 |
+
+### 行走和飞行
+
+| 模式 | 操作 | 说明 |
+| --- | --- | --- |
+| 行走 | 点击 `Space` | 跳跃 |
+| 行走 | 按住 `Space` | 每次落地后继续跳跃 |
+| 飞行 | 按住 `Space` | 上升 |
+| 飞行 | 按住 `Left Shift` | 下降 |
+
+第一次试玩建议先双击 `Space` 进入飞行模式，方便观察地形、生物群系和光照。
+
+## 快捷栏和方块输入
+
+当前实现了一个简单 9 格快捷栏。快捷栏会显示方块图标、中文名称缩写和数量；屏幕上的当前手持文本会显示完整中文名称。
+
+初始快捷栏包含：泥土、石头、白桦木板、玻璃、火把。左键长按破坏方块后，方块会进入快捷栏；右键成功放置方块后，会消耗当前槽位数量。
+
+按 `Enter` / `Return` 打开输入框，输入下面的英文内部名，再按 `Enter` / `Return` 确认，可以直接把当前选中槽位替换为对应方块的一整组。这是调试 / 创造模式入口，不是正式生存获取逻辑。
+
+英文名必须完整一致，包括大小写和下划线。输入列表以外的名称不会写入快捷栏，Console 会给出 warning。
+
+### 推荐试玩
+
+| 输入名称 | 方块 | 特点 |
+| --- | --- | --- |
+| `grass` | 草方块 | 常见地表 |
+| `dirt` | 泥土 | 常见填充 |
+| `stone` | 石头 | 常见地下方块 |
+| `sand` | 沙子 | 会下落 |
+| `gravel` | 沙砾 | 会下落 |
+| `water` | 水 | 会流动 |
+| `lava` | 岩浆 | 会流动、发光，可触发 TNT |
+| `tnt` | TNT | 点击后延迟爆炸 |
+| `slime` | 粘液块 | 有弹性碰撞 |
+| `glowstone` | 萤石 | 发光 |
+| `torch` | 火把 | 发光 |
+| `wall_torch` | 墙上火把 | 按朝向放置 |
 
-**高二时候写的，随便看看就好。停止维护了。**
+### 建筑和装饰
 
-本项目使用 `Unity 2021.3.8f1c1` 制作。
+| 输入名称 | 方块 |
+| --- | --- |
+| `gold_block` | 金块 |
+| `bedrock` | 基岩 |
+| `concrete_white` | 白色混凝土 |
+| `concrete_gray` | 灰色混凝土 |
+| `quartz_block_half` | 石英半砖 |
+| `glass_block` | 玻璃方块 |
+| `planks_birch` | 桦木木板 |
+| `bookshelf` | 书架 |
 
-**以下图片均为游戏内实际画面。**
+### 木材和植物
 
+| 输入名称 | 方块 |
+| --- | --- |
+| `log_oak` | 橡木原木 |
+| `stripped_spruce_log` | 去皮云杉原木 |
+| `leaves_oak` | 橡树叶 |
+| `flower_rose` | 玫瑰花 |
 
-![游戏内截图(1920x1080)](/Recordings/Capture.png)
+### 矿石和石材
 
+| 输入名称 | 方块 |
+| --- | --- |
+| `coal_ore` | 煤矿石 |
+| `iron_ore` | 铁矿石 |
+| `gold_ore` | 金矿石 |
+| `diamond_ore` | 钻石矿石 |
+| `redstone_ore` | 红石矿石 |
+| `stone_granite` | 花岗岩 |
+| `stone_diorite` | 闪长岩 |
+| `stone_andesite` | 安山岩 |
 
-![生物群系交界处(1920x1080)](/Recordings/biome.png)
+### 特殊项
 
+| 输入名称 | 说明 |
+| --- | --- |
+| `air` | 空气，通常不用手持放置 |
+| `cactus_DO_NOT_USE` | 配置中保留，不建议使用 |
 
-![经典火柴盒(1920x1080)](/Recordings/house.png)
+### 当前限制
 
+* 只有底部 9 格快捷栏，没有完整背包大面板。
+* 快捷栏满了，并且没有同名未满栈时，新获得的方块不会进入物品栏，也不会生成世界掉落物。
+* `Enter` 输入是调试功能，会覆盖当前选中槽位。
+* 方块图标来自现有方块贴图；如果某个方块图标生成失败，会回退显示中文缩写。
+* UI 显示使用中文名称，内部逻辑仍然使用方块配置里的英文 `InternalName`。
 
-![火柴盒内饰(1920x1080)](/Recordings/house_inside.png)
+## 界面 HUD（血量 / 饥饿）
 
+屏幕底部快捷栏上方会显示一排红心（血量）和一排鸡腿（饱食度），仿原版界面风格。图标的像素图案由脚本在运行时生成，不依赖外部贴图。目前血量和饱食度为固定显示（全满），不随游戏状态变化。
 
+默认场景未挂载该 HUD，需要手动启用：在 Hierarchy 中选中 `Canvas`，右键 `Create Empty` 并命名为 `Minecraft HUD`，为其添加 `MinecraftHUD` 脚本（`Assets/Scripts/CourseProject/MinecraftHUD.cs`），运行后即在底部显示。
 
-# Features
+红心和鸡腿的数量、大小、间距、距底部高度等可在该脚本的 Inspector 中调整：
 
-* 无限世界，随机地形
-* 生物群系（热带稀树草原、沙漠、森林、沙滩、MORE+）
-* 矿洞、矿脉（钻石矿、煤矿、金矿、MORE+）
-* 光照、环境光遮蔽、阴影
-* 萤石、火把
-* 飘动的树叶
-* 树木
-* 半砖（暂不支持合并）
-* 支持弹性碰撞的粘液块（项目未使用 Unity 内置的物理系统，自己写了一个简单版）
-* 能爆炸的 TNT（有粒子特效）
-* 受重力影响的沙子和沙砾
-* 可流动的水和岩浆（有最大流动格数的限制，一格水不会淹没整个世界（笑））
-* 方块朝向（旋转）
-* 昼夜更替
-* URP渲染管线 + 全 PBR 材质（[支持 NVIDIA 的 Minecraft PBR 材质包](https://www.nvidia.cn/geforce/guides/minecraft-rtx-texturing-guide/)）
-* 后处理特效
-* 可自定义的资源包
-* 方块数据、生物群系数据、物品数据高度可配置
-* 一些 ~~bug~~ 特性
+| 参数 | 说明 |
+| --- | --- |
+| Heart Count / Hunger Count | 红心、鸡腿数量（默认各 10） |
+| Icon Size | 单个图标大小 |
+| Icon Spacing | 相邻图标间距 |
+| Bottom Offset | 整排距屏幕底部的高度，用来对齐快捷栏 |
+| Center Gap | 红心组与鸡腿组之间的中间空隙 |
+| Draw Shadow | 图标背后的深色阴影，提升亮背景下的可读性 |
 
+调整位置时，可在组件右上角 `⋮` 菜单选择 `Rebuild HUD` 即时预览。
 
+## 生物群系
 
-# Notice
+默认世界中可以看到这些主要生物群系：
 
-* 项目使用的材质包是在 [“我的世界 (Minecraft)”Windows 10 RTX Beta版：基于物理效果的渲染纹理答疑和免费资源包下载 (nvidia.cn)](https://www.nvidia.cn/geforce/news/minecraft-with-rtx-beta-your-pbr-questions-answered/) 下载的 `RTX Vanilla Conversion`，其创作者为：u/TheCivilHulk。也可以直接在 [TheCivilHulk/Minecraft-RTX-Vanilla-Conversion-and-Patches: Converted all (currently working) vanilla textures to the Minecraft Bedrock RTX format for testing/playing purposes. (github.com)](https://github.com/TheCivilHulk/Minecraft-RTX-Vanilla-Conversion-and-Patches) 下载。
-* 随缘更新！
+* 平原
+* 森林
+* 沙漠
+* 热带稀树草原
+* 沙滩
+* 海洋
+* 山地
+* 针叶林
+* 沼泽
+* 河流
 
+## 编辑和配置
 
+### 资源加载
 
-# Guide
+编辑器试玩建议使用：
 
-## How To Play In Unity?
+`Minecraft-Unity/Assets/Load Mode/From AssetDatabase`
 
-1. 打开 SinglePlayer 场景
-2. 点击播放按钮
-3. 根据下方 Controls 进行游戏
+如果切到 `From AssetBundle Files`，修改资源后需要重新执行：
 
-### Controls
+`Minecraft-Unity/Assets/Build AssetBundles`
 
-#### 常规
+### 方块 / 物品 / 生物群系
 
-* `WASD` / 方向键：移动
-* 双击 `W` / `Up Arrow` 后按住：冲刺
-* 按住 `Left Alt`：解锁鼠标指针
-* 双击 `Space`：切换行走 / 飞行模式
-* `Enter` / `Return`：切换手持方块输入
-* 移动鼠标：转动视角
-* 点击鼠标左键：与方块交互
-* 长按鼠标左键：破坏方块
-* 点击鼠标右键：放置方块
+打开菜单：
 
-#### 行走模式
+`Minecraft-Unity/MC Config Editor`
 
-* 点击 `Space`：跳跃
-* 按住 `Space`：每次落地都跳跃
+首次使用时，把保存路径设为：
 
-#### 飞行模式
+`Assets/Minecraft Default PBR Resources/Tables/Configs`
 
-* 按住 `Space`：提升高度
-* 按住 `Left Shift`：降低高度
+其中带 `[editor]` 前缀的 JSON 只给编辑器使用，运行时读取不带前缀的配置文件。
 
-## Asset Management
+### 地形生成
 
-在编辑器下支持两种资源加载模式：
+地形生成配置在：
 
-* 从 `AssetDatabase` 加载（适合开发时使用，不需要构建 `AssetBundle`，对资源的修改立即生效）
+`Assets/Minecraft Default PBR Resources/WorldGen`
 
-* 从 `AssetBundle` 文件中加载（适合测试时使用，需要构建 `AssetBundle`）
+主要资产：
 
-两种模式只需要在 Unity 菜单栏 `Minecraft-Unity/Assets/Load Mode` 中切换即可，它们共享同一套 API，上层逻辑不需要在意。
+* `WorldGenPipeline.asset`
+* `TerrainGenerator.asset`
+* `CaveGenerator.asset`
+* `Mines/`
+* `Plants/`
+* `Trees/`
 
-代码示例：
+### Lua 方块行为
 
-```c#
-// 首先，确保场景中有挂载 AssetManagerUpdater 组件，并设置了相关属性，或者自己已经手动初始化了 AssetManager.
-using Minecraft.Assets; // 全在这个命名空间里.
+Lua 代码在：
 
-class Example : MonoBehaviour
-{
-    // 直接保存资源的路径，如：Assets/MyFolder/MyAsset.asset.
-    public string AssetPath;
+`Assets/Minecraft Default PBR Resources/Lua Scripts`
 
-    // 保存资源的“地址”（推荐）.
-    // 在 Inspector 中，这个字段和普通的 Object 引用没有任何区别.
-    // 内部保存了资源的 GUID，也就是说即使资源位置被移动、名称被修改，引用仍然不会丢失！
-    public AssetPtr Asset;
+入口文件是 `main.lua`，清理文件是 `cleanup.lua`。新增方块行为时，Lua 全局变量名需要和方块配置里的 `InternalName` 一致。
 
-    private IEnumerator Start()
-    {
-        // 全异步架构.
-        // 不需要关心资源具体在哪个 AssetBundle 中.
-        AsyncAsset asset = AssetManager.Instance.LoadAsset<GameObject>(Asset); // 也可以用 AssetPath.
-        yield return asset; // 等待资源加载完成.
+## 常见问题
 
-        GameObject go = asset.GetAssetAs<GameObject>(); // 获取具体的对象.
+* Build Settings 提示 `IL2CPP is not installed`：切到 `Mono`，或在 Unity Hub 给当前 Unity 版本安装 Windows IL2CPP 模块。
+* 提示不是 Unity Services 项目成员：本地试玩和普通构建可以继续，不影响游戏运行。
+* 运行时报 `AssetManager.Instance` 为空：确认场景里的 `Asset Manager Updater` 对象处于启用状态。
+* 改了地形或配置但没变化：确认当前资源加载模式；AssetBundle 模式下需要重新构建 AssetBundle。
 
-        // do something.
+## 素材说明
 
-        AssetManager.Instance.Unload(asset); // 卸载资源.（这里也可以用资源的名称来卸载）
-    }
-}
-```
+项目使用的 PBR 材质包来自 NVIDIA Minecraft RTX 相关资源，原始转换包作者为 `u/TheCivilHulk`。可参考：
 
-上面的示例只是最基本的使用，更多 API 就请看源码吧（毕竟这个不是重点）。
+* [NVIDIA Minecraft RTX Texturing Guide](https://www.nvidia.cn/geforce/guides/minecraft-rtx-texturing-guide/)
+* [TheCivilHulk/Minecraft-RTX-Vanilla-Conversion-and-Patches](https://github.com/TheCivilHulk/Minecraft-RTX-Vanilla-Conversion-and-Patches)
 
-构建 `AssetBundle`：在 Unity 菜单栏中点击 `Minecraft-Unity/Assets/Build AssetBundles` 就行了，会自动打包为当前发布平台的资源包，然后放到指定路径。
-
-
-
-## Configuration
-
-方块数据、物品数据（暂时还没用）、生物群系数据都在一个自定义的编辑器中进行配置。
-
-在 Unity 菜单栏中点击 `Minecraft-Unity/MC Config Editor` 即可打开，界面如下图：
-
-
-
-![编辑器-方块](EditorRecordings/mc_config_editor_block.png)
-
-
-
-![编辑器-物品](EditorRecordings/mc_config_editor_item.png)
-
-
-
-![编辑器-生物群系](EditorRecordings/mc_config_editor_biome.png)
-
-
-
-### Tips
-
-1. 工具栏左边的下拉菜单可以切换当前编辑的数据（Blocks / Items / Biomes）
-2. 点击工具栏上的 加号 或者 减号 可以 添加 或者 删除 一个数据项（Block / Item）
-3. 工具栏右侧从左往右分别是：搜索框、保存按钮、设置按钮
-4. 点击设置按钮可以修改配置文件的保存路径，在一开始用的时候记得先把保存路径设置好
-5. 我做好的配置文件都保存在：`Assets/Minecraft Default PBR Resources/Tables/Configs`
-6. 如果你不想另起炉灶的话，在刚打开这个编辑器后就把路径设置为第5条中的路径
-7. 保存的配置文件有一大坨，其中文件名前加了 `[editor]` 的都是只在 Unity Editor 下使用的
-8. 如果想知道第7条中提到的文件有啥作用的话，请看源码吧，这里空间太小，我写不下（费马行为）
-9. 如果还有啥问题就提个 issue 问我吧，我想不出来了
-
-
-
-## Lua Codes
-
-Lua 代码我都放在了 `Assets/Minecraft Default PBR Resources/Lua Scripts` 路径下。其中 `main.lua` 作为 Lua 代码的 Entry Point，`cleanup.lua` 用来释放资源。如果想修改这些设置，可以在 Hierarchy 中找到 `Lua Manager` 来修改。
-
-`Minecraft.Lua` 命名空间下提供了 `ILuaCallCSharp`、`ICSharpCallLua`、`IHotfixable` 这些空接口，相信熟悉 xlua 的人马上可以看懂。举个栗子，实现 `ILuaCallCSharp` 这个接口，等于给类打上了 `XLua.LuaCallCSharpAttribute`。
-
-
-
-### Write Custom Block Behaviours
-
-首先，创建一个 Lua 文件，然后设置好它的 AssetBundleName。
-
-然后，这里先以沙子为例：
-
-```lua
-require "block" -- 引入这个模块，这里定义了方块行为的 API
-local gravity = require "blocks.templates.gravity" -- 引入我提供的一个行为模板，这里用的是重力的模板
-sand = create_block_behaviour(gravity) -- 直接继承，完成
--- 注意：sand 这个变量一定要是 global 变量，而且名字要和之前在编辑器配置的名称一致
-```
-
-写完以后，别忘记在 `main.lua` 里 `require` 一下。最后再提一下 `block` 这个模块，先看下简短的源码：
-
-```lua
--- 文件路径：Assets/Minecraft Default PBR Resources/Lua Scripts/block.lua
-
-local behaviour = {} -- 默认行为
-
--- 方块行为被注册时调用
-function behaviour:init(world, block)
-    self.world = world
-    self.__block = block
-    print("init block behaviour: " .. block.InternalName)
-end
-
--- 边上的方块刷新时调用
-function behaviour:tick(x, y, z)
-    -- default implement
-end
-
--- 方块被放置后调用
-function behaviour:place(x, y, z)
-    -- default implement
-end
-
--- 方块被破坏后调用
-function behaviour:destroy(x, y, z)
-    -- default implement
-end
-
--- 方块被点击后调用
-function behaviour:click(x, y, z)
-    -- default implement
-end
-
--- 方块实体初始化时调用
--- entity 参数就是方块实体对象
--- context 参数就是一个 LuaTable，可以用来保存一些临时数据（切勿直接 self.xxx = xxx）
--- 下同
-function behaviour:entity_init(entity, context)
-    -- default implement
-end
-
--- 方块实体被销毁时调用
-function behaviour:entity_destroy(entity, context) 
-    -- default implement
-end
-
--- 方块实体的 Update 方法
-function behaviour:entity_update(entity, context)
-    -- default implement
-end
-
--- 方块实体的 FixedUpdate 方法
-function behaviour:entity_fixed_update(entity, context)
-    -- default implement
-end
-
--- 方块实体被碰撞时调用
--- flags 参数就是 UnityEngine.CollisionFlags
-function behaviour:entity_on_collisions(entity, flags, context)
-    -- default implement
-end
-
--- 获取该行为对应的 BlockData 对象
-function behaviour:get_block_data()
-    return self.__block
-end
-
---- 创建一个方块行为对象。
----
---- 如果不传入 `base` 参数，返回的对象将具有默认行为。
----
---- 如果传入 `base` 参数，返回的对象将会继承 `base` 的所有行为。
----
---- @param base? table
---- @return table
-function create_block_behaviour(base)
-    return setmetatable({
-        base = base or behaviour
-    }, {
-        __index = function(table, key)
-            local block = rawget(table, "__block")
-            return block and block[key] or rawget(table, "base")[key]
-        end
-    })
-end
-```
-
-这个模块允许我们像定义一个类一样去定义方块行为，非常方便。另外，我提供了 `blocks.templates.gravity` 和 `blocks.templates.fluid` 两种模板，用于快速实现重力和流体的行为。如果要实现更复杂的行为，就要自己写代码了。
-
-
-
-## Terrain Generation
-
-在 `Assets/Minecraft Default PBR Resources/WorldGen` 路径下保存了许多地形生成相关的配置文件，可以自己修改参数、增加生成器来改变地形。
-
-
-
-# End
-
-如果还有问题就提一个 issue 吧，我看到后会回复的。
-
-
-
-# References
-
-**排名不分先后**
+## References
 
 * [TrueCraft](https://github.com/ddevault/TrueCraft)
 * [xLua](https://github.com/Tencent/xLua)
@@ -300,5 +236,4 @@ end
 * [MineClone-Unity](https://github.com/bodhid/MineClone-Unity)
 * [MinecraftClone](https://github.com/Shedelbower/MinecraftClone)
 * [Making a Minecraft Clone](https://www.shedelbower.dev/projects/minecraft_clone/)
-* [Minecraft_Wiki](https://minecraft-zh.gamepedia.com/Minecraft_Wiki)
-* [炒鸡嗨客协管徐的CSDN博客](https://blog.csdn.net/xfgryujk)
+* [Minecraft Wiki](https://minecraft-zh.gamepedia.com/Minecraft_Wiki)
