@@ -43,6 +43,8 @@ namespace Minecraft
 
         void TickBlock(int x, int y, int z);
 
+        void TickBlockLater(int x, int y, int z, int delayFrames);
+
         void MarkBlockMeshDirty(int x, int y, int z, ModificationSource source);
     }
 }

@@ -14,6 +14,10 @@ namespace Minecraft
         [NonSerialized] private Stack<Vector3Int> m_ImportantBlocksToLightQueue;
         [NonSerialized] private Queue<Vector3Int> m_BlocksToTickQueue; // 这个不用锁，只会在主线程被使用
 
+        // 延迟 tick：没到流动时间的方块按"目标帧"分组挂起，挂起期间不占用每帧 tick 配额
+        [NonSerialized] private Dictionary<int, HashSet<Vector3Int>> m_DelayedTickQueue;
+        [NonSerialized] private List<int> m_DueDelayedFramesCache;
+
         protected override IEnumerator OnInitialize()
         {
             yield return null;
@@ -21,6 +25,8 @@ namespace Minecraft
             m_BlocksToLightQueue = new Stack<Vector3Int>();
             m_ImportantBlocksToLightQueue = new Stack<Vector3Int>();
             m_BlocksToTickQueue = new Queue<Vector3Int>();
+            m_DelayedTickQueue = new Dictionary<int, HashSet<Vector3Int>>();
+            m_DueDelayedFramesCache = new List<int>();
             StartCoroutine(EnablePlayer());
         }
 
@@ -116,6 +122,8 @@ namespace Minecraft
 
         private void TickBlocks()
         {
+            PromoteDelayedTicks();
+
             int count = m_BlocksToTickQueue.Count;
 
             if (count > MaxTickBlockCountPerFrame)
@@ -160,6 +168,58 @@ namespace Minecraft
             m_BlocksToTickQueue.Enqueue(new Vector3Int(x, y + 1, z));
             m_BlocksToTickQueue.Enqueue(new Vector3Int(x, y, z - 1));
             m_BlocksToTickQueue.Enqueue(new Vector3Int(x, y, z + 1));
+        }
+
+        // 把方块挂起到未来第 delayFrames 帧再 tick；挂起期间不进主队列，避免忙等占满 tick 配额
+        public override void TickBlockLater(int x, int y, int z, int delayFrames)
+        {
+            if (delayFrames < 1)
+            {
+                delayFrames = 1;
+            }
+
+            int targetFrame = Time.frameCount + delayFrames;
+
+            if (!m_DelayedTickQueue.TryGetValue(targetFrame, out HashSet<Vector3Int> blocks))
+            {
+                blocks = new HashSet<Vector3Int>();
+                m_DelayedTickQueue.Add(targetFrame, blocks);
+            }
+
+            blocks.Add(new Vector3Int(x, y, z));
+        }
+
+        // 每帧开头调用：把到期（目标帧 <= 当前帧）的挂起方块放回主 tick 队列
+        private void PromoteDelayedTicks()
+        {
+            if (m_DelayedTickQueue.Count == 0)
+            {
+                return;
+            }
+
+            int now = Time.frameCount;
+            m_DueDelayedFramesCache.Clear();
+
+            // 先收集到期帧号，避免遍历字典时直接删除
+            foreach (KeyValuePair<int, HashSet<Vector3Int>> pair in m_DelayedTickQueue)
+            {
+                if (pair.Key <= now)
+                {
+                    m_DueDelayedFramesCache.Add(pair.Key);
+                }
+            }
+
+            for (int i = 0; i < m_DueDelayedFramesCache.Count; i++)
+            {
+                int frame = m_DueDelayedFramesCache[i];
+
+                foreach (Vector3Int pos in m_DelayedTickQueue[frame])
+                {
+                    m_BlocksToTickQueue.Enqueue(pos);
+                }
+
+                m_DelayedTickQueue.Remove(frame);
+            }
         }
     }
 }

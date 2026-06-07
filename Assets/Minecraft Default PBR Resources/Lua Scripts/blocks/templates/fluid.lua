@@ -1,6 +1,7 @@
 require "block"
 
 local Vector3Int = CS.UnityEngine.Vector3Int
+local unityTime = CS.UnityEngine.Time
 local playerModification = CS.Minecraft.ModificationSource.PlayerAction
 local quaternionIdentity = CS.UnityEngine.Quaternion.identity
 local fluid = create_block_behaviour()
@@ -10,15 +11,21 @@ function fluid:init(world, block)
 
     self.air_name = "air"
     self.max_level = 7
+    self.flow_delay_frames = 8
     self.levels = CS.System.Collections.Generic.Dictionary(Vector3Int, CS.System.Int32)()
+    self.next_flow_frames = CS.System.Collections.Generic.Dictionary(Vector3Int, CS.System.Int32)()
 end
 
 function fluid:place(x, y, z)
-    self.levels[Vector3Int(x, y, z)] = self.max_level
+    local key = Vector3Int(x, y, z)
+    self.levels[key] = self.max_level
+    self.next_flow_frames[key] = unityTime.frameCount + self.flow_delay_frames
 end
 
 function fluid:destroy(x, y, z)
-    self.levels:Remove(Vector3Int(x, y, z))
+    local key = Vector3Int(x, y, z)
+    self.levels:Remove(key)
+    self.next_flow_frames:Remove(key)
 end
 
 function fluid:set_fluid(x, y, z, rwAccessor, level)
@@ -29,8 +36,11 @@ function fluid:set_fluid(x, y, z, rwAccessor, level)
     end
 
     if block.InternalName == self.air_name then
-        rwAccessor:SetBlock(x, y, z, self:get_block_data(), quaternionIdentity, playerModification)
-        self.levels[Vector3Int(x, y, z)] = level
+        if rwAccessor:SetBlock(x, y, z, self:get_block_data(), quaternionIdentity, playerModification) then
+            local key = Vector3Int(x, y, z)
+            self.levels[key] = level
+            self.next_flow_frames[key] = unityTime.frameCount + self.flow_delay_frames
+        end
 
     elseif block.InternalName == self.InternalName then
         local key = Vector3Int(x, y, z)
@@ -38,9 +48,12 @@ function fluid:set_fluid(x, y, z, rwAccessor, level)
 
         if not exists then
             self.levels[key] = self.max_level
+            self.next_flow_frames[key] = unityTime.frameCount + self.flow_delay_frames
+            self.world:TickBlockLater(x, y, z, self.flow_delay_frames)
         elseif l < level then
             self.levels[key] = level
-            self.world:TickBlock(x, y, z)
+            self.next_flow_frames[key] = unityTime.frameCount + self.flow_delay_frames
+            self.world:TickBlockLater(x, y, z, self.flow_delay_frames)
         end
     end
 end
@@ -53,6 +66,21 @@ function fluid:tick(x, y, z)
         self.levels[key] = self.max_level
         level = self.max_level
     end
+
+    local current_frame = unityTime.frameCount
+    local has_next_frame, next_frame = self.next_flow_frames:TryGetValue(key)
+
+    if not has_next_frame then
+        next_frame = current_frame + self.flow_delay_frames
+        self.next_flow_frames[key] = next_frame
+    end
+
+    if current_frame < next_frame then
+        self.world:TickBlockLater(x, y, z, next_frame - current_frame)
+        return
+    end
+
+    self.next_flow_frames[key] = current_frame + self.flow_delay_frames
 
     local rwAccessor = self.world.RWAccessor
     self:set_fluid(x, y - 1, z, rwAccessor, level) -- 可以无限向下流

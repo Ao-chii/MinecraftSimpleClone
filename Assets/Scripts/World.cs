@@ -183,6 +183,8 @@ namespace Minecraft
 
         public abstract void TickBlock(int x, int y, int z);
 
+        public abstract void TickBlockLater(int x, int y, int z, int delayFrames);
+
 
         [Serializable] private class OnInitializedEvent : UnityEvent<IWorld> { }
 
