@@ -23,6 +23,7 @@ namespace Minecraft.PlayerControls
         [SerializeField] private PlayerInventory m_Inventory;
         [SerializeField] private PlayerInventoryInput m_InventoryInput;
         [SerializeField] private PlayerHotbarView m_HotbarView;
+        [SerializeField] private bool m_DropDestroyedBlocks = true;
 
         [NonSerialized] private Camera m_Camera;
         [NonSerialized] private IAABBEntity m_PlayerEntity;
@@ -226,7 +227,7 @@ namespace Minecraft.PlayerControls
 
                                 if (world.RWAccessor.SetBlock(hit.Position.x, hit.Position.y, hit.Position.z, world.BlockDataTable.GetBlock(0), Quaternion.identity, ModificationSource.PlayerAction))
                                 {
-                                    AddDestroyedBlockToInventory(destroyedBlock);
+                                    SpawnDestroyedBlockDrop(destroyedBlock, hit.Position);
                                 }
 
                                 //block.PlayDigAudio(m_AudioSource);
@@ -324,14 +325,22 @@ namespace Minecraft.PlayerControls
             }
         }
 
-        private void AddDestroyedBlockToInventory(BlockData block)
+        private void SpawnDestroyedBlockDrop(BlockData block, Vector3Int blockPosition)
         {
-            if (m_Inventory == null || block == null)
+            if (!m_DropDestroyedBlocks || block == null || string.IsNullOrEmpty(block.InternalName))
             {
                 return;
             }
 
-            m_Inventory.Add(block.InternalName, 1);
+            Vector3 dropPosition = blockPosition + new Vector3(0.5f, 0.55f, 0.5f);
+            Vector3 initialVelocity = Vector3.up * 2.2f;
+
+            if (m_Camera != null)
+            {
+                initialVelocity += m_Camera.transform.forward * 0.65f;
+            }
+
+            DroppedBlockItem.Spawn(m_PlayerEntity.World, block.InternalName, 1, dropPosition, initialVelocity);
         }
 
         private bool TryGetCurrentHandBlock(IWorld world, out BlockData block)

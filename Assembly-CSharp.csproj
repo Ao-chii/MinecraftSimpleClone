@@ -85,12 +85,14 @@
     <Compile Include="Assets\Scripts\Rendering\Jobs\FrustumCullingJob.cs" />
     <Compile Include="Assets\Scripts\Chunk3x3Accessor.cs" />
     <Compile Include="Assets\XLua\Src\LuaAsset.cs" />
+    <Compile Include="Assets\Scripts\PlayerControls\DroppedBlockItem.cs" />
     <Compile Include="Assets\Scripts\ChunkBuilder.cs" />
     <Compile Include="Assets\Scripts\Assets\UnityResourceAPI.cs" />
     <Compile Include="Assets\Scripts\PlayerControls\FluidInteractor.cs" />
     <Compile Include="Assets\Scripts\Rendering\ShaderUtility.cs" />
     <Compile Include="Assets\Scripts\PlayerControls\FirstPersonLook.cs" />
     <Compile Include="Assets\XLua\Src\ObjectCasters.cs" />
+    <Compile Include="Assets\Scripts\CourseProject\PauseMenu.cs" />
     <Compile Include="Assets\Scripts\Configurations\BlockFace.cs" />
     <Compile Include="Assets\Scripts\Assets\AssetPtr.cs" />
     <Compile Include="Assets\Scripts\Assets\AssetManagerUpdater.cs" />
@@ -177,6 +179,7 @@
     <Compile Include="Assets\XLua\Src\LuaBase.cs" />
     <Compile Include="Assets\XLua\Src\InternalGlobals.cs" />
     <Compile Include="Assets\Scripts\PhysicSystem\BlockPhysicsUtility.cs" />
+    <Compile Include="Assets\Scripts\StartScreenController.cs" />
     <Compile Include="Assets\Scripts\Rendering\RenderingUtility.cs" />
     <Compile Include="Assets\Scripts\Noises\INoise.cs" />
     <Compile Include="Assets\Scripts\Rendering\BlockMeshVertexData.cs" />
